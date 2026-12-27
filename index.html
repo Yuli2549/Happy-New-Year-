@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1022">
+<title>Happy New Year, Angie ♡</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&family=Press+Start+2P&display=swap');
+:root{--ink:#f8ecd9;--muted:#c5bfd3;--gold:#ffe0a0;--pink:#e9a9ad;--panel:#171b35;--line:#d9c2e45c}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090e1d;color:var(--ink);font-family:'Kanit',system-ui,sans-serif}
+button{font:inherit;color:var(--ink);border:1px solid #d8bde080;background:#393958;padding:10px 17px;border-radius:10px;cursor:pointer;transition:background .18s,transform .18s;touch-action:manipulation}
+button:hover{background:#555071;transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#game{position:relative;width:100vw;height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#202747 0%,#0b1022 70%)}
+#stage{position:relative;width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);aspect-ratio:16/9;overflow:hidden;box-shadow:0 0 80px #050815}
+#screen{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#mobileControls{position:absolute;z-index:4;left:12px;right:12px;bottom:13px;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.pad{display:flex;gap:9px;pointer-events:auto}
+.pad button{width:55px;height:55px;padding:0;border-radius:9px;background:#171b35d9;border:2px solid #d6c1e06b;font-size:23px;box-shadow:0 4px 0 #080c18}
+.overlay{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#080d1bd9;backdrop-filter:blur(4px)}
+.hidden{display:none!important}
+.panel{width:min(620px,96%);max-height:92%;overflow:auto;padding:27px 28px;background:linear-gradient(160deg,#252848,#141a31);border:2px solid #d4b2c47a;border-radius:9px;box-shadow:0 8px 0 #080c19,0 0 45px #e5b9d51c;text-align:center}
+#startScreen .panel{width:min(360px,88%);padding:25px 22px}
+#startScreen h1{font-size:clamp(23px,4vw,31px);margin:8px 0 18px}
+#startScreen .primary{min-width:150px;margin-top:0;font-size:16px}
+.pixel-kicker{font-family:'Press Start 2P',monospace;font-size:10px;line-height:1.8;color:#f1c9ad;letter-spacing:.5px}
+h1{font-weight:400;color:var(--gold);font-size:clamp(26px,4.7vw,42px);line-height:1.35;margin:12px 0 6px}
+h2{font-weight:400;font-size:20px;color:#f1c5cb;margin:7px 0 13px}
+.panel p{font-size:15px;line-height:1.9;font-weight:300;color:#f0e6e6;white-space:pre-line}
+.subtle{font-size:12px!important;color:var(--muted)!important}
+.primary{margin-top:13px;background:#9a6478;border-color:#f0b9bd;padding:11px 24px}
+#letterPanel{text-align:left;padding:24px 26px}
+#letterPanel h1,#letterPanel .letter-subtitle{text-align:center}
+.letter-subtitle{text-align:center;color:#cfc2dc;font-size:12px;margin-bottom:15px}
+.letter-rule{border:0;border-top:1px dashed #e4c8d56b;margin:15px 0 18px}
+#letterText{font-size:15px;line-height:2.05;font-weight:300;white-space:pre-wrap;color:#f6e9e5;min-height:210px}
+.letter-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+.letter-nav button{padding:9px 14px}
+#letterPage{font-size:12px;color:#c9bad0}
+#subtitleBox{position:absolute;z-index:8;left:50%;bottom:24px;transform:translateX(-50%);width:min(760px,92%);padding:13px 18px;background:#10152bdc;border:1px solid #e7d3e277;border-radius:10px;text-align:center;box-shadow:0 0 30px #080c1b66;pointer-events:none}
+#subtitleOriginal{font-size:clamp(14px,2.3vw,21px);color:#ffe2a5;line-height:1.55}
+#subtitleThai{font-size:clamp(12px,1.8vw,17px);color:#f2e9ed;line-height:1.6;margin-top:3px}
+#finalScreen .signature{font-family:'Press Start 2P',monospace;font-size:10px;color:#e9c5cf;margin-top:18px;line-height:2}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="stage">
+    <canvas id="screen" width="960" height="540" aria-label="Pixel art New Year journey"></canvas>
+  </div>
+
+  <div id="mobileControls" class="hidden">
+    <div class="pad">
+      <button id="leftBtn" type="button" aria-label="เดินซ้าย">←</button>
+      <button id="rightBtn" type="button" aria-label="เดินขวา">→</button>
+    </div>
+  </div>
+
+  <section id="startScreen" class="overlay">
+    <div class="panel">
+      <button id="startBtn" class="primary" type="button">เริ่มเกม</button>
+    </div>
+  </section>
+
+  <section id="endingScreen" class="overlay hidden">
+    <div class="panel">
+      <div style="font-size:38px">🏡 🎄 ❄️</div>
+      <h1>ยินดีต้อนรับนะ แองจี้ ♡</h1>
+      <p>ข้างในบ้านมีใครบางคนรออยู่
+คืนนี้เขาอยากมอบจดหมายปีใหม่ให้นะ</p>
+      <div class="pixel-kicker">YOU FOUND YULI</div>
+      <button id="readLetterBtn" class="primary" type="button">รับจดหมายจากยูลิ 💌</button>
+    </div>
+  </section>
+
+  <section id="letterScreen" class="overlay hidden">
+    <div class="panel" id="letterPanel">
+      <h1>Happy New Year, Angie ♡</h1>
+      <div class="letter-subtitle">A little message from Yuli</div>
+      <hr class="letter-rule">
+      <div id="letterText"></div>
+      <div class="letter-nav">
+        <button id="prevPageBtn" type="button">← ก่อนหน้า</button>
+        <span id="letterPage">1 / 4</span>
+        <button id="nextPageBtn" class="primary" type="button">หน้าถัดไป →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="finalScreen" class="overlay hidden">
+    <div class="panel">
+      <div style="font-size:44px">🎆 ❄️ 🎆</div>
+      <h1>Happy New Year, Angie ♡</h1>
+      <p>ขอให้ปีใหม่นี้ใจดีกับแองจี้
+ขอให้ได้ยิ้มเยอะๆ
+ขอให้ได้พักผ่อนอย่างเต็มที่
+และขอให้มีความสุขกับเรื่องเล็กๆ ในทุกๆ วัน
+
+ขอบคุณที่ได้รู้จักกันนะ</p>
+      <button id="restartBtn" class="primary" type="button">เริ่มเดินทางอีกครั้ง</button>
+    </div>
+  </section>
+  <div id="subtitleBox" class="hidden" aria-live="polite">
+    <div id="subtitleOriginal"></div>
+    <div id="subtitleThai"></div>
+  </div>
+</div>
+
+<audio id="music" src="luna.mp3" preload="auto"></audio>
+
+<script>
+(() => {
+  'use strict';
+
+  // -------------------- Canvas / pixel rendering --------------------
+  const screen = document.getElementById('screen');
+  const screenCtx = screen.getContext('2d');
+  // วาดฉากที่ 320x180 แล้วขยายเป็น 960x540 แบบ nearest-neighbor
+  // ทำให้ขอบวัตถุเป็นพิกเซลคมชัด แทนการวาดเส้นโค้งแบบกราฟิกทั่วไป
+  const pixelCanvas = document.createElement('canvas');
+  pixelCanvas.width = 320;
+  pixelCanvas.height = 180;
+  const ctx = pixelCanvas.getContext('2d');
+  screenCtx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = false;
+
+  const W = 960, H = 540;
+  const WORLD = 6200;
+  const END_AT = 5600;
+  const GROUND = 420;
+  const PIXEL_SCALE = 1 / 3;
+  const $ = id => document.getElementById(id);
+
+  let started = false;
+  let finished = false;
+  let fireworksTogether = false;
+  let cameraX = 0;
+  let lastTime = 0;
+  let elapsed = 0;
+  let collected = new Set();
+  let fireworks = [];
+  let fireworkTimer = 0.25;
+  let fireworksStarted = true;
+  let letterPageIndex = 0;
+  const keys = Object.create(null);
+  const pointerKeys = new Set();
+  let pickupParticles = [];
+
+  const player = { x: 150, facing: 1, walkTime: 0, moving: false };
+
+  // Collectibles are quiet visual keepsakes: ornaments, gifts, candy cane, bell and snowflake.
+  const collectibles = [
+    {x: 850, y: 354, type: 'ornament'},
+    {x: 1850, y: 350, type: 'gift'},
+    {x: 2950, y: 352, type: 'candy'},
+    {x: 4050, y: 350, type: 'bell'},
+    {x: 4950, y: 350, type: 'snowflake'}
+  ];
+
+  const trees = [];
+  for (let i = 0; i < 50; i++) {
+    trees.push({x: 300 + i * 325, height: 65 + (i % 4) * 17, tone: i % 3});
+  }
+  const lamps = [];
+  for (let i = 0; i < 29; i++) lamps.push(520 + i * 540);
+  const flowers = [];
+  for (let i = 0; i < 95; i++) {
+    flowers.push({x: 120 + i * 167, y: 407 + (i % 3) * 4, tone: i % 4});
+  }
+  const fireflies = [];
+  for (let i = 0; i < 75; i++) {
+    fireflies.push({x: (i * 277) % WORLD, y: 215 + ((i * 71) % 175), phase: i * 1.71, size: i % 3 === 0 ? 4 : 3});
+  }
+  // Snow is screen-space weather, so it falls naturally across the whole view.
+  const snowflakes = [];
+  for (let i = 0; i < 105; i++) {
+    snowflakes.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      speed: 20 + Math.random() * 42,
+      drift: -8 + Math.random() * 16,
+      size: i % 8 === 0 ? 5 : (i % 3 === 0 ? 3 : 2),
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  // -------------------- Tiny pixel drawing helpers --------------------
+  function rect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+  }
+  function worldRect(worldX, y, w, h, color) { rect(worldX - cameraX, y, w, h, color); }
+  function textPixel(text, x, y, size, color, align = 'left') {
+    ctx.font = `${size}px 'Kanit', sans-serif`;
+    ctx.textAlign = align;
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+    ctx.textAlign = 'left';
+  }
+
+  function drawSky() {
+    const sky = ctx.createLinearGradient(0, 0, 0, 180);
+    sky.addColorStop(0, '#090f25');
+    sky.addColorStop(.58, '#1d2946');
+    sky.addColorStop(1, '#4a4058');
+    rect(0, 0, W, H, '#0b1229');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Fixed twinkling stars
+    for (let i = 0; i < 100; i++) {
+      const x = (i * 173 + 41) % W;
+      const y = (i * 97 + 13) % 250;
+      const twinkle = .55 + .4 * Math.sin(elapsed * 1.7 + i * 1.9);
+      ctx.globalAlpha = Math.max(.15, twinkle);
+      rect(x, y, i % 8 === 0 ? 4 : 3, i % 8 === 0 ? 4 : 3, '#fff0c9');
+    }
+    ctx.globalAlpha = 1;
+
+    // Pixel crescent moon
+    const mx = 760, my = 95;
+    rect(mx - 24, my - 30, 48, 6, '#ffebc0');
+    rect(mx - 36, my - 18, 66, 42, '#ffebc0');
+    rect(mx - 24, my + 24, 48, 6, '#ffebc0');
+    rect(mx + 2, my - 24, 24, 48, '#18223d');
+    rect(mx + 8, my - 18, 18, 36, '#18223d');
+    rect(mx + 20, my - 12, 7, 24, '#18223d');
+    // Moon sparkle
+    rect(mx - 62, my - 7, 5, 5, '#f8dba8');
+    rect(mx + 47, my + 24, 4, 4, '#f8dba8');
+
+    // Pixel-step mountain silhouettes with parallax
+    for (let layer = 0; layer < 2; layer++) {
+      const offset = cameraX * (layer === 0 ? .08 : .15);
+      const base = layer === 0 ? 340 : 375;
+      const color = layer === 0 ? '#18223b' : '#222b43';
+      for (let i = -2; i < 13; i++) {
+        const x = i * 100 - (offset % 100);
+        const peak = base - (28 + ((i * 37 + 200) % 55));
+        rect(x, peak, 65, H - peak, color);
+        rect(x + 18, peak - 18, 48, 18, color);
+        rect(x + 30, peak - 30, 27, 12, color);
+      }
+    }
+  }
+
+  function drawGround() {
+    rect(0, GROUND, W, H - GROUND, '#273247');
+    rect(0, GROUND, W, 5, '#c6d2dc');
+    rect(0, GROUND + 5, W, 4, '#8295a7');
+    rect(0, GROUND + 9, W, 4, '#39485d');
+    const start = Math.floor(cameraX / 48) * 48;
+    for (let wx = start; wx < cameraX + W + 48; wx += 48) {
+      const x = wx - cameraX;
+      rect(x, 434, 24, 3, '#354258');
+      rect(x + 24, 454, 12, 3, '#303c52');
+      rect(x + 7, 485, 5, 3, '#4c5262');
+      rect(x + 32, 510, 18, 3, '#333c51');
+    }
+  }
+
+  function drawTree(tree) {
+    const x = Math.round(tree.x - cameraX);
+    if (x < -100 || x > W + 100) return;
+    const h = tree.height;
+    const leaf = tree.tone === 0 ? '#28334a' : tree.tone === 1 ? '#303449' : '#263d48';
+    const shade = tree.tone === 1 ? '#202b43' : '#1e293d';
+    rect(x - 7, GROUND - h + 28, 14, h - 28, '#493748');
+    rect(x - 33, GROUND - h + 5, 66, 32, shade);
+    rect(x - 27, GROUND - h - 13, 54, 27, leaf);
+    rect(x - 18, GROUND - h - 31, 36, 22, leaf);
+    rect(x - 7, GROUND - h - 42, 18, 14, shade);
+    rect(x - 24, GROUND - h + 27, 18, 12, leaf);
+    rect(x + 12, GROUND - h + 18, 20, 13, leaf);
+    // Pixel snow resting on the upper branches
+    rect(x - 25, GROUND - h - 13, 30, 5, '#c9d8e2');
+    rect(x + 4, GROUND - h - 30, 20, 4, '#dce5e9');
+    rect(x - 9, GROUND - h - 42, 12, 3, '#edf1ed');
+  }
+
+  function drawLamp(wx) {
+    const x = Math.round(wx - cameraX);
+    if (x < -45 || x > W + 45) return;
+    // Small square pool of warm light
+    ctx.globalAlpha = .08;
+    rect(x - 34, 335, 68, 82, '#ffd18c');
+    ctx.globalAlpha = 1;
+    rect(x - 3, 331, 6, 90, '#44364a');
+    rect(x - 12, 319, 24, 17, '#554154');
+    rect(x - 9, 310, 18, 12, '#ffdda0');
+    rect(x - 5, 313, 10, 6, '#fff0bf');
+    rect(x - 15, 326, 30, 3, '#725064');
+  }
+
+  function drawRiverAndBridge() {
+    const left = 2650 - cameraX;
+    const right = 3500 - cameraX;
+    if (right < 0 || left > W) return;
+    rect(left, GROUND, 900, H - GROUND, '#172f4a');
+    for (let i = 0; i < 26; i++) {
+      const x = left + ((i * 47 + elapsed * 22) % 900);
+      const y = 448 + (i % 5) * 17;
+      rect(x, y, 18 + (i % 3) * 6, 3, i % 2 ? '#41627a' : '#54758a');
+    }
+    // Bridge deck and rails
+    rect(left + 55, 388, 790, 32, '#684c4d');
+    rect(left + 55, 388, 790, 7, '#a17a65');
+    rect(left + 55, 414, 790, 6, '#392d41');
+    for (let i = 0; i < 16; i++) {
+      rect(left + 70 + i * 48, 393, 4, 24, '#493745');
+      rect(left + 70 + i * 48, 367, 5, 25, '#5a4550');
+    }
+    rect(left + 48, 365, 805, 7, '#8a6b67');
+    rect(left + 48, 365, 805, 3, '#c29a7b');
+  }
+
+  function drawFlowers() {
+    for (const f of flowers) {
+      const x = Math.round(f.x - cameraX);
+      if (x < -10 || x > W + 10) continue;
+      const color = ['#d99bac', '#f0c77f', '#9cb8a4', '#c6a7d8'][f.tone];
+      rect(x, f.y, 3, 9, '#73876e');
+      rect(x - 3, f.y - 3, 4, 4, color);
+      rect(x + 2, f.y - 3, 4, 4, color);
+      rect(x, f.y - 6, 4, 4, '#f6dfab');
+    }
+  }
+
+  function drawHouse() {
+    const x = 5500 - cameraX;
+    if (x < -300 || x > W + 300) return;
+    // House shadow and walls
+    rect(x - 18, 408, 270, 14, '#171d31');
+    rect(x, 274, 225, 146, '#79515a');
+    rect(x + 9, 284, 207, 127, '#a36c69');
+    rect(x + 16, 294, 191, 110, '#bd8272');
+    // Gable roof in stepped pixel layers
+    rect(x + 17, 255, 191, 10, '#3c3048');
+    rect(x + 35, 239, 155, 17, '#443449');
+    rect(x + 54, 222, 117, 18, '#4d394c');
+    rect(x + 75, 207, 75, 16, '#58404f');
+    rect(x + 93, 195, 39, 13, '#604653');
+    rect(x + 24, 265, 177, 8, '#6e4c58');
+    rect(x + 20, 260, 185, 5, '#d6e0e5');
+    rect(x + 37, 244, 151, 4, '#c7d5df');
+    rect(x + 57, 227, 112, 4, '#dce6e9');
+    // Roof tiles
+    for (let i = 0; i < 8; i++) rect(x + 35 + i * 20, 250 - (i < 4 ? i * 5 : (7-i) * 5), 8, 4, '#9b6c69');
+    // Warm windows
+    rect(x + 27, 306, 45, 48, '#594050');
+    rect(x + 31, 310, 37, 40, '#ffd58e');
+    rect(x + 48, 310, 4, 40, '#8f5d5c');
+    rect(x + 31, 328, 37, 4, '#8f5d5c');
+    rect(x + 153, 306, 45, 48, '#594050');
+    rect(x + 157, 310, 37, 40, '#ffd58e');
+    rect(x + 174, 310, 4, 40, '#8f5d5c');
+    rect(x + 157, 328, 37, 4, '#8f5d5c');
+    // Door and wreath
+    rect(x + 91, 344, 45, 76, '#49394a');
+    rect(x + 96, 349, 35, 71, '#654550');
+    rect(x + 123, 382, 4, 4, '#f5cf8f');
+    rect(x + 108, 358, 11, 11, '#9ca77b');
+    // Garland and lights
+    for (let i = 0; i < 11; i++) {
+      const c = ['#ffda91', '#eaa6b1', '#b7d4a4'][i % 3];
+      rect(x + 15 + i * 19, 270 + Math.sin(i * .8) * 4, 6, 6, c);
+    }
+    rect(x + 61, 225, 105, 19, '#30283d');
+    textPixel('HAPPY NEW YEAR', x + 113, 239, 12, '#ffe5b3', 'center');
+  }
+
+  // Warm indoor scene after Angie reaches the house: snow outside, Yuri waiting inside.
+  function drawInterior() {
+    rect(0, 0, W, H, '#171a30');
+    // Wooden walls and floor
+    rect(0, 0, W, 390, '#49364a');
+    rect(0, 390, W, 150, '#76505a');
+    for (let y = 35; y < 390; y += 48) rect(0, y, W, 3, '#5a4052');
+    for (let x = 0; x < W; x += 82) rect(x, 390, 3, 150, '#5b3c4b');
+    // Snowy windows
+    rect(70, 75, 175, 150, '#2a3650'); rect(78, 83, 159, 134, '#17263e');
+    for (let i = 0; i < 24; i++) rect(86 + (i * 31) % 145, 90 + (i * 47) % 120, 3, 3, '#e8f3f7');
+    rect(151, 83, 5, 134, '#a77a69'); rect(78, 148, 159, 5, '#a77a69');
+    rect(660, 75, 175, 150, '#2a3650'); rect(668, 83, 159, 134, '#17263e');
+    for (let i = 0; i < 24; i++) rect(676 + (i * 29) % 145, 90 + (i * 41) % 120, 3, 3, '#e8f3f7');
+    rect(741, 83, 5, 134, '#a77a69'); rect(668, 148, 159, 5, '#a77a69');
+    // Fireplace glow
+    rect(365, 260, 230, 145, '#34263b'); rect(382, 278, 196, 112, '#201b2b');
+    rect(430, 330, 100, 55, '#d17a52'); rect(448, 315, 65, 70, '#ffbd72');
+    rect(467, 302, 28, 82, '#ffe2a0');
+    // Christmas tree
+    rect(785, 300, 12, 110, '#49374a');
+    rect(738, 310, 105, 22, '#315447'); rect(751, 278, 80, 30, '#3d6651');
+    rect(765, 246, 52, 30, '#4a7859'); rect(779, 222, 24, 25, '#5b8a62');
+    rect(787, 208, 8, 14, '#ffdc91');
+    for (let i = 0; i < 9; i++) rect(744 + (i * 13) % 92, 260 + (i * 23) % 70, 6, 6, i % 2 ? '#f5b2ba' : '#ffe29b');
+    // Pixel Yuri: dark hair, grey shirt, jeans, waiting beside the fireplace
+    const x = 490, y = 410;
+    rect(x - 16, y - 82, 32, 30, '#302338'); rect(x - 20, y - 72, 7, 27, '#302338');
+    rect(x - 12, y - 76, 24, 23, '#e6b995'); rect(x - 14, y - 83, 28, 11, '#302338');
+    rect(x - 5, y - 66, 3, 3, '#302338'); rect(x + 6, y - 66, 3, 3, '#302338');
+    rect(x - 18, y - 51, 36, 31, '#92979f'); rect(x - 23, y - 48, 7, 20, '#858b94'); rect(x + 16, y - 48, 7, 20, '#858b94');
+    rect(x - 22, y - 28, 44, 5, '#686f79'); rect(x - 12, y - 23, 11, 20, '#424c76'); rect(x + 2, y - 23, 11, 20, '#424c76');
+    rect(x - 15, y - 3, 15, 5, '#31314b'); rect(x + 1, y - 3, 15, 5, '#31314b');
+    // Warm little greeting sparkle
+    rect(x + 29, y - 78, 5, 5, '#ffe3a2'); rect(x + 38, y - 68, 3, 3, '#f4b8c1');
+  }
+
+  // Final New Year scene: Angie and Yuri stand together outdoors, seen from behind,
+  // looking up at the fireworks while the song subtitles appear in sync.
+  function drawTogetherOutside() {
+    drawSky();
+    // snowy ground and distant pine silhouettes
+    rect(0, 395, W, 145, '#d6e3e9');
+    rect(0, 395, W, 8, '#eef5f7');
+    for (let i = 0; i < 9; i++) {
+      const x = i * 125 - 20;
+      rect(x + 22, 265, 18, 130, '#3b4d50');
+      rect(x, 300, 62, 45, '#294448');
+      rect(x + 8, 270, 47, 43, '#31534d');
+      rect(x + 15, 238, 34, 42, '#3d6257');
+      rect(x + 20, 232, 24, 7, '#e4edf0');
+      rect(x + 5, 297, 53, 5, '#e3edf0');
+    }
+    // small festive lights between the trees
+    for (let i = 0; i < 18; i++) {
+      const x = 30 + i * 52;
+      rect(x, 220 + Math.sin(i * .7) * 13, 4, 4, i % 3 === 0 ? '#ffe3a0' : i % 3 === 1 ? '#f4b4c3' : '#b8d9f0');
+    }
+    // Two pixel people from behind, shoulder to shoulder, facing the sky.
+    function backCharacter(x, shirt, hair, jeans, longHair) {
+      const y = 500;
+      // Hair silhouette: Angie has long hair; Yuri has a short, squared masculine cut.
+      rect(x - 14, y - 78, 28, 30, hair);
+      if (longHair) {
+        rect(x - 18, y - 68, 7, 31, hair);
+        rect(x + 11, y - 68, 7, 31, hair);
+        rect(x - 16, y - 54, 32, 17, hair);
+      } else {
+        rect(x - 17, y - 73, 5, 14, hair);
+        rect(x + 12, y - 73, 5, 14, hair);
+        rect(x - 10, y - 49, 20, 4, hair); // short nape, no long side locks
+      }
+      rect(x - 12, y - 55, 24, 8, '#e7b99a');
+      rect(x - 18, y - 48, 36, 29, shirt);
+      rect(x - 23, y - 45, 7, 20, shirt);
+      rect(x + 16, y - 45, 7, 20, shirt);
+      rect(x - 20, y - 20, 40, 5, '#646d78');
+      rect(x - 14, y - 15, 13, 17, jeans);
+      rect(x + 2, y - 15, 13, 17, jeans);
+      rect(x - 16, y + 1, 14, 5, '#333448');
+      rect(x + 1, y + 1, 15, 5, '#333448');
+    }
+    backCharacter(425, '#92979f', '#39263a', '#43547d', true); // Angie
+    backCharacter(515, '#b9414b', '#302338', '#424c76', false); // Yuri: red shirt
+    // Firework particles in the sky
+    drawFireworkOverlay();
+    drawSnow();
+  }
+
+  function drawCollectible(item, index) {
+    if (collected.has(index)) return;
+    const x = Math.round(item.x - cameraX);
+    if (x < -45 || x > W + 45) return;
+    const y = item.y + Math.sin(elapsed * 2.1 + index * 1.7) * 4;
+    const shadow = '#182238';
+    if (item.type === 'ornament') {
+      rect(x - 2, y - 24, 4, 7, '#d9c99c');
+      rect(x - 8, y - 20, 16, 4, '#e9d5aa');
+      rect(x - 12, y - 15, 24, 21, '#c94e59');
+      rect(x - 9, y + 6, 18, 4, '#9d354b');
+      rect(x - 5, y - 11, 5, 5, '#ffd6a0');
+      rect(x - 15, y + 10, 30, 3, shadow);
+    } else if (item.type === 'gift') {
+      rect(x - 17, y - 7, 34, 25, '#4d9b79');
+      rect(x - 17, y - 12, 34, 7, '#83c39a');
+      rect(x - 3, y - 12, 7, 30, '#f5d486');
+      rect(x - 17, y + 1, 34, 5, '#f5d486');
+      rect(x - 11, y - 18, 10, 7, '#e9b4c0');
+      rect(x + 2, y - 18, 10, 7, '#e9b4c0');
+      rect(x - 2, y - 13, 5, 5, '#f5d486');
+    } else if (item.type === 'candy') {
+      rect(x - 13, y - 18, 7, 30, '#fff0dc');
+      rect(x - 6, y - 25, 18, 7, '#fff0dc');
+      rect(x + 6, y - 25, 7, 12, '#fff0dc');
+      rect(x - 13, y - 8, 7, 7, '#d94f62');
+      rect(x - 13, y + 4, 7, 7, '#d94f62');
+      rect(x - 1, y - 25, 7, 7, '#d94f62');
+      rect(x + 6, y - 19, 7, 7, '#d94f62');
+    } else if (item.type === 'bell') {
+      rect(x - 3, y - 22, 6, 5, '#f6d88c');
+      rect(x - 10, y - 17, 20, 5, '#f0bd59');
+      rect(x - 14, y - 12, 28, 18, '#eab74f');
+      rect(x - 19, y + 6, 38, 5, '#ffe29b');
+      rect(x - 3, y + 10, 6, 6, '#f6d88c');
+      rect(x - 5, y - 10, 5, 10, '#fff0b9');
+    } else {
+      rect(x - 2, y - 19, 5, 38, '#dcebf0');
+      rect(x - 19, y - 2, 38, 5, '#dcebf0');
+      rect(x - 13, y - 13, 5, 5, '#dcebf0');
+      rect(x + 8, y - 13, 5, 5, '#dcebf0');
+      rect(x - 13, y + 8, 5, 5, '#dcebf0');
+      rect(x + 8, y + 8, 5, 5, '#dcebf0');
+      rect(x - 3, y - 3, 7, 7, '#fff5d7');
+    }
+  }
+
+  function spawnPickupParticles(worldX, worldY) {
+    const palette = ['#f6d88c', '#e9a9b5', '#b9d8c0', '#d7c4ef'];
+    for (let i = 0; i < 10; i++) {
+      const angle = Math.PI * 2 * i / 10;
+      const speed = 22 + Math.random() * 28;
+      pickupParticles.push({
+        x: worldX - cameraX, y: worldY,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        life: .45 + Math.random() * .2, color: palette[i % palette.length]
+      });
+    }
+  }
+
+  function updatePickupParticles(dt) {
+    for (let i = pickupParticles.length - 1; i >= 0; i--) {
+      const p = pickupParticles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) pickupParticles.splice(i, 1);
+    }
+  }
+
+  function drawPickupParticles() {
+    for (const p of pickupParticles) {
+      ctx.globalAlpha = Math.max(0, p.life / .65);
+      rect(p.x, p.y, 4, 4, p.color);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawFireflies() {
+    for (const f of fireflies) {
+      const x = Math.round(f.x - cameraX * .92);
+      if (x < -8 || x > W + 8) continue;
+      const y = f.y + Math.sin(elapsed * 1.5 + f.phase) * 7;
+      ctx.globalAlpha = .25 + .55 * (.5 + .5 * Math.sin(elapsed * 2.1 + f.phase));
+      rect(x, y, f.size, f.size, '#e5ffb2');
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawPlayer() {
+    const x = Math.round(player.x - cameraX);
+    const bob = player.moving ? Math.abs(Math.sin(player.walkTime * 11)) * 3 : 0;
+    const leg = player.moving ? Math.sin(player.walkTime * 11) * 5 : 0;
+    ctx.save();
+    ctx.translate(x, GROUND - bob);
+    if (player.facing < 0) ctx.scale(-1, 1);
+
+    // Hair behind the body
+    rect(-15, -76, 30, 34, '#39263a');
+    rect(-18, -67, 7, 29, '#39263a');
+    rect(11, -65, 8, 28, '#39263a');
+    rect(-12, -82, 26, 10, '#483044');
+    // Face
+    rect(-11, -76, 23, 22, '#efc09c');
+    rect(-13, -71, 4, 14, '#efc09c');
+    rect(11, -70, 4, 12, '#efc09c');
+    rect(-5, -66, 3, 3, '#34283a');
+    rect(6, -66, 3, 3, '#34283a');
+    rect(0, -59, 5, 2, '#bd7e79');
+    // Fringe
+    rect(-12, -81, 25, 8, '#39263a');
+    rect(-13, -76, 8, 9, '#39263a');
+    rect(7, -76, 7, 7, '#39263a');
+    // T-shirt
+    rect(-16, -53, 32, 28, '#92979f');
+    rect(-21, -50, 7, 19, '#858b94');
+    rect(14, -50, 7, 19, '#858b94');
+    rect(-17, -27, 34, 5, '#686f79');
+    rect(-10, -49, 17, 3, '#b9bec4');
+    // Arms and hands
+    rect(-20, -32, 6, 13, '#efc09c');
+    rect(14, -32, 6, 13, '#efc09c');
+    // Jeans
+    rect(-14, -23, 13, 17, '#43547d');
+    rect(2, -23, 13, 17, '#43547d');
+    rect(-14 + leg, -8, 10, 8, '#34415f');
+    rect(3 - leg, -8, 10, 8, '#34415f');
+    // Shoes
+    rect(-17 + leg, -3, 14, 4, '#e6d9d3');
+    rect(1 - leg, -3, 15, 4, '#e6d9d3');
+    ctx.restore();
+  }
+
+  function updateSnow(dt) {
+    for (const flake of snowflakes) {
+      flake.y += flake.speed * dt;
+      flake.x += (flake.drift + Math.sin(elapsed + flake.phase) * 5) * dt;
+      if (flake.y > H + 8) {
+        flake.y = -8;
+        flake.x = Math.random() * W;
+      }
+      if (flake.x < -8) flake.x = W + 8;
+      if (flake.x > W + 8) flake.x = -8;
+    }
+  }
+
+  function drawSnow() {
+    for (let i = 0; i < snowflakes.length; i++) {
+      const f = snowflakes[i];
+      ctx.globalAlpha = i % 5 === 0 ? .9 : .68;
+      rect(f.x, f.y, f.size, f.size, i % 4 === 0 ? '#eef5f8' : '#d7e6ef');
+      if (f.size === 5) {
+        rect(f.x - 2, f.y + 1, 9, 2, '#e8f1f5');
+        rect(f.x + 1, f.y - 2, 2, 9, '#e8f1f5');
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawFireworkOverlay() {
+    for (const p of fireworks) {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.globalAlpha = alpha;
+      rect(p.x, p.y, p.size, p.size, p.color);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function render() {
+    ctx.setTransform(PIXEL_SCALE, 0, 0, PIXEL_SCALE, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (fireworksTogether) {
+      drawTogetherOutside();
+    } else if (finished) {
+      drawInterior();
+    } else {
+      drawSky();
+      if (fireworksStarted) drawFireworkOverlay();
+      drawGround();
+      for (const tree of trees) drawTree(tree);
+      drawRiverAndBridge();
+      for (const lamp of lamps) drawLamp(lamp);
+      drawHouse();
+      drawFlowers();
+      drawFireflies();
+      collectibles.forEach(drawCollectible);
+      drawPickupParticles();
+      drawPlayer();
+      drawSnow();
+    }
+
+    screenCtx.clearRect(0, 0, screen.width, screen.height);
+    screenCtx.imageSmoothingEnabled = false;
+    screenCtx.drawImage(pixelCanvas, 0, 0, screen.width, screen.height);
+  }
+
+  // -------------------- Game updates --------------------
+  function spawnFirework() {
+    const x = 100 + Math.random() * 760;
+    const y = 55 + Math.random() * 150;
+    const colors = ['#ffdf9a', '#f4aeb7', '#c7b2ee', '#b8dfa9', '#a9d5ed'];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const count = 22 + Math.floor(Math.random() * 18);
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count;
+      const speed = 35 + Math.random() * 85;
+      fireworks.push({x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: 1.1 + Math.random() * .7, maxLife: 1.8, size: Math.random() > .6 ? 5 : 3, color});
+    }
+  }
+
+  function updateFireworks(dt) {
+    if (!fireworksStarted) return;
+    fireworkTimer -= dt;
+    if (fireworkTimer <= 0) {
+      spawnFirework();
+      fireworkTimer = .65 + Math.random() * .55;
+    }
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const p = fireworks[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 27 * dt;
+      p.life -= dt;
+      if (p.life <= 0) fireworks.splice(i, 1);
+    }
+  }
+
+  function update(dt) {
+    elapsed += dt;
+    updateSnow(dt);
+    updateFireworks(dt);
+    updatePickupParticles(dt);
+    if (!started || finished) { player.moving = false; return; }
+
+    let direction = 0;
+    if (keys.ArrowLeft || keys.a || keys.A || pointerKeys.has('left')) direction -= 1;
+    if (keys.ArrowRight || keys.d || keys.D || pointerKeys.has('right')) direction += 1;
+    direction = Math.max(-1, Math.min(1, direction));
+
+    player.moving = direction !== 0;
+    if (direction !== 0) {
+      player.facing = direction;
+      player.x += direction * 285 * dt; // เดินทางสั้นๆ ประมาณ 19 วินาที
+      player.x = Math.max(100, Math.min(END_AT, player.x));
+      player.walkTime += dt;
+    }
+    cameraX = Math.max(0, Math.min(WORLD - W, player.x - 420));
+
+    // Pickups have no text, counters, or interruptions—only a small visual sparkle.
+    collectibles.forEach((item, index) => {
+      if (!collected.has(index) && Math.abs(player.x - item.x) < 42) {
+        collected.add(index);
+        spawnPickupParticles(item.x, item.y);
+      }
+    });
+
+    if (player.x >= END_AT && !finished) {
+      finished = true;
+      player.moving = false;
+      fireworksStarted = true;
+      fireworkTimer = .1;
+      $('endingScreen').classList.remove('hidden');
+      $('mobileControls').classList.add('hidden');
+      clearControls();
+    }
+  }
+
+  function loop(time) {
+    const dt = lastTime ? Math.min((time - lastTime) / 1000, .05) : 1 / 60;
+    lastTime = time;
+    update(dt);
+    updateSongSubtitles();
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // -------------------- Keyboard and touch controls --------------------
+  window.addEventListener('keydown', e => {
+    if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+    keys[e.key] = true;
+  });
+  window.addEventListener('keyup', e => { keys[e.key] = false; });
+  window.addEventListener('blur', clearControls);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearControls(); });
+
+  function clearControls() {
+    Object.keys(keys).forEach(k => keys[k] = false);
+    pointerKeys.clear();
+  }
+
+  function bindHoldButton(id, direction) {
+    const button = $(id);
+    const release = e => {
+      if (e) e.preventDefault();
+      pointerKeys.delete(direction);
+      try { if (button.hasPointerCapture(e.pointerId)) button.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    button.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      pointerKeys.add(direction);
+      try { button.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointercancel', release);
+    button.addEventListener('lostpointercapture', () => pointerKeys.delete(direction));
+    button.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  bindHoldButton('leftBtn', 'left');
+  bindHoldButton('rightBtn', 'right');
+
+  // -------------------- Music: starts only when the letter is opened --------------------
+  const music = $('music');
+  music.volume = .38;
+
+  let finalScreenShown = false;
+  let musicLoadFailed = false;
+
+  // เปิดหน้าสุดท้ายเมื่อเพลง luna.mp3 เล่นจบ
+  music.addEventListener('ended', () => {
+    if (!fireworksTogether || finalScreenShown) return;
+    finalScreenShown = true;
+    $('subtitleBox').classList.add('hidden');
+    $('finalScreen').classList.remove('hidden');
+  });
+
+  // ปรับชดเชยเวลาทั้งเพลงได้จากค่าเดียว (หน่วย: วินาที)
+  // ซับขึ้นเร็วกว่าเสียงร้อง -> ใส่ค่าบวก (+) เช่น 1.5
+  // ซับขึ้นช้ากว่าเสียงร้อง -> ใส่ค่าลบ (-) เช่น -1.5
+  const SUBTITLE_OFFSET = 0;
+
+  let lastCueIndex = -1;
+
+  // Timestamp อ้างอิงจาก Luna (2011 Remaster) [03:22]
+  // บรรทัดว่าง "" ใช้ซ่อนซับช่วงดนตรีบรรเลงและช่วงเฟดเอาต์ท้ายเพลง
+  const songSubtitles = [
+    [16.41, "What moon songs", "เพลงรักอะไรงั้นหรอ"],
+    [20.27, "Do you sing your babies?", "ที่คุณได้ร้องน่ะที่รัก"],
+    [24.16, "What sunshine do you bring?", "แล้วคุณนำความสุขนั้นมาจากไหนนะ"],
+    [31.66, "Who belongs?", "เป็นความคิดของใครนะ"],
+    [35.46, "Who decides who's crazy?", "ใครกันเป็นคนตัดสิน ว่าคนแบบไหนบ้า"],
+    [39.46, "Who rights wrongs where others cling?", "คนแบบไหนที่ผิดถูก ที่คนอื่นเขายึดถือกันละ"],
+    [43.32, "I'll sing for you", "ผมจะร้องเพลงให้คุณ"],
+    [48.21, "If you want me to", "ถ้าหากคุณต้องการผม"],
+    [50.67, "I'll give to you", "ผมจะมอบให้คุณ"],
+    [56.74, "And it's a chance I'll have to take", "และด้วยโอกาสนี้ ผมจะคว้าเอาไว้"],
+    [64.37, "And it's a chance I'll have to break", "และด้วยโอกาสนี้ ผมจะทำลายเรื่องร้ายๆที่คุณได้พบเจอ"],
+    [70.50, "", ""],
+    [81.25, "I go along", "ผมจะไปหา"],
+    [85.29, "Just because I'm lazy", "เพราะผมขี้เกียจที่จะเก็บความรู้สึกนี้ไว้แล้ว"],
+    [88.73, "I go along to be with you", "ผมจะไปอยู่ข้างๆคุณนะ"],
+    [96.40, "And those moon songs", "และเพลงรักเหล่านั้น"],
+    [100.45, "That you sing your babies", "ที่คุณจะได้ร้องนะที่รัก"],
+    [104.25, "Will be the songs to see you through", "จะเป็นเพลงที่จะพาคุณผ่านเรื่องเลวร้ายไปนะ"],
+    [108.05, "I'll hear your song", "ผมได้ยินเพลงของคุณ"],
+    [113.20, "If you want me to", "ถ้าหากคุณต้องการผม"],
+    [115.80, "I'll sing along", "ผมจะร้องเพลงตามไปกับคุณ"],
+    [121.75, "And it's a chance I'll have to take", "และด้วยโอกาสนี้ ผมจะคว้าเอาไว้"],
+    [129.55, "And it's a chance I'll have to break", "และด้วยโอกาสนี้ ผมจะทำลายเรื่องร้ายๆที่คุณได้พบเจอ"],
+    [135.50, "", ""],
+    [145.49, "I'm in love with you", "ผมหลงรักคุณ"],
+    [149.35, "I'm in love with you", "ผมหลงรักคุณ"],
+    [153.00, "I'm in love with you, and you", "ผมหลงรักคุณ และคุณเท่านั้น"],
+    [158.84, "I'm in love with you", "ผมหลงรักคุณ"],
+    [162.55, "I'm in love with you (So in love)", "ผมหลงรักคุณที่สุดเลย"],
+    [166.55, "I'm in love with you, and you (With you)", "ผมหลงรักคุณ และคุณเท่านั้น"],
+    [172.40, "I'm in love with you", "ผมหลงรักคุณ"],
+    [176.15, "I'm in love with you (So in love)", "ผมหลงรักคุณที่สุดเลย"],
+    [179.79, "I'm in love with you, and you", "ผมหลงรักคุณ และคุณเท่านั้น"],
+    [186.50, "", ""]
+  ];
+
+  function updateSongSubtitles() {
+    if (!fireworksTogether) return;
+    if (musicLoadFailed) return;
+    if (music.ended) {
+      if (lastCueIndex !== -1) {
+        lastCueIndex = -1;
+        $('subtitleBox').classList.add('hidden');
+      }
+      return;
+    }
+
+    const currentTime = music.currentTime - SUBTITLE_OFFSET;
+    let activeIndex = -1;
+    for (let i = 0; i < songSubtitles.length; i++) {
+      if (currentTime >= songSubtitles[i][0]) activeIndex = i;
+      else break;
+    }
+
+    // อัปเดต DOM เฉพาะตอนเปลี่ยนบรรทัดเท่านั้น (ไม่เขียนทับทุกเฟรม 60fps)
+    if (activeIndex !== lastCueIndex) {
+      lastCueIndex = activeIndex;
+      const cue = activeIndex !== -1 ? songSubtitles[activeIndex] : null;
+      if (cue && (cue[1] || cue[2])) {
+        $('subtitleOriginal').textContent = cue[1];
+        $('subtitleThai').textContent = cue[2];
+        $('subtitleBox').classList.remove('hidden');
+      } else {
+        $('subtitleBox').classList.add('hidden');
+      }
+    }
+  }
+
+  // -------------------- Letter: kept in the user's original wording --------------------
+  const letterPages = [
+`การที่แองจี้เดินทางเดินทางมาถึงที่นี้ได้เราอยากจะบอกว่าแองจี้เก่งมากๆเลยนะเรารู้และเข้าใจดีว่าแองจี้ต้องเจอกับอะไรทั้งเรื่องดีและเรื่องร้ายๆสิ่งดีๆที่ได้พบเจอเราก็อยากให้แองจี้เก็บมันไว้และจงรับรู้ว่าตัวเองมีความสุขแค่ไหนส่วนเรื่องร้ายๆที่เจอก็จงทิ้งมันไว้กับปีนี้นะ และจงอย่าโทษตัวเองที่ทำเรื่องบางเรื่องไม่สำเร็จหรือทำผิดผลาด
+
+เราภาวนาและปราถนาให้แองจี้มีความสุขยิ้มให้มากๆเพราะเราชอบแองจี้ตอนที่ยิ้มนะรวมถึงรักตัวเองกอดตัวเองเสมอ และจงอย่าลืมว่าแองจี้ไม่ได้อยู่ตัวคนเดียวเวลาใดที่รู้สึกเศร้าหรือทุกข์ใจ เราอยากให้แองจี้หันมองกลับมาและมองเห็นว่ายังมีเพื่อนๆรวมถึงเราที่พร้อมจะรับฟังในสิ่งที่แองจี้ต้องพบเจอและซัพพอร์ตแองจี้เสมอ`,
+
+`เมื่อใดที่แองจี้พร้อมหรือเปิดใจแลกเปลี่ยนทั้งความทุกข์และความสุขเราก็จะตั้งใจฟังแองจี้เล่าเหมือนกับที่แองจี้เปิดใจฟังในสิ่งที่เราพูดไงและไม่ว่าแองจี้จะคิดหรือตัดสินใจอะไรต่อจากนี้ก็อยากให้แองจี้จงเชื่อมั่นในตัวเองและเราก็จะเคารพความคิดและการตัดสินใจของแองจี้นะ
+
+เพราะแองจี้คือคนที่เรารู้สึกว่าการที่ได้รู้จักและได้มาเป็นส่วนหนึ่งของชีวิตเราเป็นอะไรที่ดีมากเลยนะแต่ก่อนเราเป็นคนที่ใช้ชีวิตอย่างเร่งรีบ วันๆก็คิดแต่เรื่องงาน ทำแต่งานจนไม่สนสิ่งอื่นเลยหรือแม้กระทั้งคนรอบตัวหรือคนในครอบครัวก็ตาม รวมถึงโทษตัวเองในหลายเรื่องและมันยากมากเลยนะที่จะต้องเผชิญกับปัญหาที่ต้องพบเจอ`,
+
+`แต่พอได้เจอกับแองจีเรารู้สึกว่าพายุในหัวของตัวเองมันสงบลง ภูเขาที่แบกไว้ก็ได้มันลงสักที ได้ตั้งคำถามและได้กลับมาทบทวนเรียนรู้ตัวเองอีกครั้ง และอยากเป็นคนที่ดีขึ้นมีความสุขมากขึ้น และอยากจะกลับมามีแรงที่จะเผชิญปัญหาของตัวเองอีกสักครั้ง แองจี้จะเป็นหนึ่งในคนที่สำคัญในชีวิตของเราและแองจี้จะเป็นคนที่เราอยากจะนึกถึงเสมอและตลอดไป และตอนนี้แองจี้ได้ทำให้ชีวิตของคนหนึ่งเขาเริ่มดีขึ้น
+
+เราอยากจะบอกว่าเราชอบแองจี้จริงๆนะ เราไม่รู้หรอกว่าจะคิดเห็นหรือรู้สึกอะไรในตัวเราแต่การที่เราได้ชอบหรือรอเจอและพูดคุยกับแองจี้มันดีมากๆเลยนะ`,
+
+`ถ้าแองจี้ยังอยากคิดกับเราแค่เพื่อนเราก็พร้อมที่จะเข้าใจและเคารพความคิดของแองจี้นะเพราะเราเองก็ไม่อยากรีบร้อนเราอยากให้ความรู้สึกของเรามันค่อยๆโตและค่อยๆเป็นค่อยๆไปและสุดท้ายนี้แองจี้ต้องรักตัวเองให้มากๆนะ เราขออวยพรให้ แองจี้ได้มีวันพักผ่อนนอนหลับเยอะๆ ขอให้เราได้ตีแบดกันทุกอาทิตย์ ขอให้แองจี้ตื่นเช้ามาเจอแต่อากาศดีๆไม่เจอฝุ่น ขอให้ได้กินของอร่อย ได้ไปที่ที่อยากไปป และมีความสุขมากๆนะะะะะะะะ
+
+Happy New Year " ยูริ "`
+  ];
+
+  function renderLetterPage() {
+    $('letterText').textContent = letterPages[letterPageIndex];
+    $('letterPage').textContent = `${letterPageIndex + 1} / ${letterPages.length}`;
+    $('prevPageBtn').disabled = letterPageIndex === 0;
+    $('prevPageBtn').style.opacity = letterPageIndex === 0 ? '.4' : '1';
+    $('nextPageBtn').textContent = letterPageIndex === letterPages.length - 1 ? 'ปิดจดหมาย ♡' : 'หน้าถัดไป →';
+    $('letterPanel').scrollTop = 0;
+  }
+
+  async function startSongForFireworks() {
+    musicLoadFailed = false;
+    finalScreenShown = false;
+    try {
+      music.currentTime = 0;
+      music.volume = .52;
+      music.loop = false;
+      await music.play();
+    } catch (_) {
+      musicLoadFailed = true;
+      $('subtitleOriginal').textContent = 'What moon songs';
+      $('subtitleThai').textContent = 'วางไฟล์ luna.mp3 ไว้ข้างไฟล์ HTML เพื่อให้เพลงเล่นได้';
+      $('subtitleBox').classList.remove('hidden');
+    }
+  }
+
+  $('startBtn').addEventListener('click', () => {
+    started = true;
+    fireworksStarted = true;
+    $('startScreen').classList.add('hidden');
+    $('mobileControls').classList.remove('hidden');
+  });
+
+  $('readLetterBtn').addEventListener('click', () => {
+    $('endingScreen').classList.add('hidden');
+    $('letterScreen').classList.remove('hidden');
+    letterPageIndex = 0;
+    renderLetterPage();
+    // Music begins only after the letter is finished, outdoors with the fireworks.
+  });
+  $('prevPageBtn').addEventListener('click', () => {
+    if (letterPageIndex > 0) { letterPageIndex--; renderLetterPage(); }
+  });
+  $('nextPageBtn').addEventListener('click', () => {
+    if (letterPageIndex < letterPages.length - 1) {
+      letterPageIndex++;
+      renderLetterPage();
+    } else {
+      $('letterScreen').classList.add('hidden');
+      fireworksTogether = true;
+      fireworksStarted = true;
+      fireworkTimer = .05;
+      player.moving = false;
+      $('subtitleBox').classList.remove('hidden');
+      $('mobileControls').classList.add('hidden');
+      startSongForFireworks();
+    }
+  });
+
+  function restartGame() {
+    player.x = 150;
+    player.facing = 1;
+    player.walkTime = 0;
+    player.moving = false;
+    cameraX = 0;
+    started = true;
+    finished = false;
+    fireworksTogether = false;
+    collected = new Set();
+    pickupParticles = [];
+    fireworks = [];
+    fireworksStarted = true;
+    fireworkTimer = .25;
+    clearControls();
+    music.pause();
+    music.currentTime = 0;
+    music.loop = false;
+    $('subtitleBox').classList.add('hidden');
+    $('finalScreen').classList.add('hidden');
+    $('endingScreen').classList.add('hidden');
+    $('letterScreen').classList.add('hidden');
+    $('mobileControls').classList.remove('hidden');
+  }
+  $('restartBtn').addEventListener('click', restartGame);
+
+  // A single animation loop handles movement, cooldowns, fireworks and rendering.
+  requestAnimationFrame(loop);
+
+  // Accessibility: prevent page scrolling from game controls on touch devices.
+  document.addEventListener('touchmove', e => {
+    if (e.target.closest('#mobileControls')) e.preventDefault();
+  }, {passive:false});
+})();
+</script>
+</body>
+</html>
